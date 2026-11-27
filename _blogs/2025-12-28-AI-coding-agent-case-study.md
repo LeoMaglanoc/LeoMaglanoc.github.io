@@ -19,6 +19,7 @@ Interactive demos and games, newest first by creation date:
 - [Stoßlüften Simulator]({{ "/assets/interactive/stosslueften/" | relative_url }}) · explore how fresh air moves through an apartment
 
 - [YAM Tabletop Sandbox]({{ "/yam-sandbox/" | relative_url }}) · two robot arms, live contact physics
+- [YAM Peg Insertion]({{ "/yam-insertion/" | relative_url }}) · CPU-trained PPO and scripted search in live MuJoCo
 - [Party Panic — Bomb Arena, Laser Tag & Obstacle Dash]({{ "/party-panic/" | relative_url }}) · three minigames, solo bots + 1–8-player P2P rooms
 - [G1 Soccer Lab]({{ "/soccer/" | relative_url }})
 - [CatchBot — outrun a predictive robot]({{ "/catchbot/" | relative_url }})

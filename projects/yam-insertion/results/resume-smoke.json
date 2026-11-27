@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "transitions": 100352,
+  "initial_transitions": 98304,
+  "wall_seconds": 1.663,
+  "steps_per_second": 1231.8,
+  "scene_sha256": "5bf7ec318d4dc597c47d94ef6c5a200f80a3d9fca356452cf1fb3d4bc43f3953",
+  "resume": "ppo-098304.zip",
+  "n_envs": 4,
+  "rollout": 2048
+}

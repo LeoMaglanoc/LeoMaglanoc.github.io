@@ -1,0 +1,11 @@
+{
+  "seed": 41,
+  "transitions": 98304,
+  "initial_transitions": 0,
+  "wall_seconds": 82.444,
+  "steps_per_second": 1192.38,
+  "scene_sha256": "5bf7ec318d4dc597c47d94ef6c5a200f80a3d9fca356452cf1fb3d4bc43f3953",
+  "resume": null,
+  "n_envs": 4,
+  "rollout": 2048
+}

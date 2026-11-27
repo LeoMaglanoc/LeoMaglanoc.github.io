@@ -326,6 +326,8 @@ jekyll-minifier:
       "assets/interactive/mobile-sorting/sorting.css",
       "assets/interactive/language-vision/**",
       "assets/interactive/yam-sandbox/scene/**", # preserve the physics/reference SHA256 contract
+      "assets/interactive/yam-insertion/scene/**",
+      "assets/interactive/yam-insertion/style.css",
       "assets/interactive/tiny-ego-vla/**",
     ]
 

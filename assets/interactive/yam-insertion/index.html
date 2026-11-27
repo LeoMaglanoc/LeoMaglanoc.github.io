@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142223">
+  <title>YAM Peg Insertion</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"../mobile-sorting/vendor/three.module.js","three/addons/controls/OrbitControls.js":"../mobile-sorting/vendor/OrbitControls.js"}}
+  </script>
+</head>
+<body>
+  <header>
+    <a href="/blog/AI-coding-agent-case-study/" target="_top">All demos</a>
+    <h1>YAM Peg Insertion</h1>
+    <a href="https://github.com/LeoMaglanoc/LeoMaglanoc.github.io/tree/main/projects/yam-insertion" target="_blank" rel="noopener">Source & results</a>
+  </header>
+  <main>
+    <canvas id="scene" aria-label="Live MuJoCo view of a YAM arm inserting a peg. Drag to orbit."></canvas>
+    <p id="loading" role="status">Loading the simulation…</p>
+    <div class="telemetry" aria-label="Live telemetry">
+      <div>Depth <strong id="depth">—</strong></div>
+      <div>Peak contact load <strong id="load">—</strong></div>
+    </div>
+  </main>
+  <footer>
+    <div class="controls">
+      <label>Controller<select id="method" disabled><option value="ppo">PPO</option><option value="spiral">Spiral search</option><option value="straight">Straight descent</option></select></label>
+      <label>Hole position<select id="offset" disabled><option value="offset">Offset</option><option value="centered">Centered</option><option value="edge">Near the rim</option><option value="outside">Beyond reach</option></select></label>
+      <div class="buttons"><button id="run" disabled>Run</button><button id="pause" disabled>Pause</button><button id="reset" disabled>Reset</button></div>
+    </div>
+    <div class="results">
+      <span id="status" role="status">Preparing the robot</span>
+      <span id="comparison"></span>
+    </div>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

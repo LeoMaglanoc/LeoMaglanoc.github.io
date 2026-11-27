@@ -1,0 +1,35 @@
+name: YAM insertion Docker checks
+
+on:
+  push:
+    paths:
+      - 'projects/yam-insertion/**'
+      - 'projects/yam-sandbox/scene/**'
+      - '.github/workflows/yam-insertion.yml'
+  pull_request:
+    paths:
+      - 'projects/yam-insertion/**'
+      - 'projects/yam-sandbox/scene/**'
+      - '.github/workflows/yam-insertion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  physics-and-resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/yam-insertion
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned CPU environment
+        run: docker compose build lab
+      - name: Test insertion mechanics
+        run: docker compose run --rm lab
+      - name: Verify checkpoint continues and can be evaluated
+        run: |
+          docker compose run --rm lab python -m tools.train --resume models/ppo-098304.zip --seed 42 --steps 2048 --out artifacts/resume
+          docker compose run --rm lab python -m tools.evaluate artifacts/resume/ppo-100352.zip --out artifacts/resume

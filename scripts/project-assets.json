@@ -807,5 +807,19 @@
       "src/renderer.js",
       "display-meshes.json"
     ]
+  },
+  "projects/yam-insertion": {
+    "destination": "assets/interactive/yam-insertion",
+    "files": [
+      "contract.json",
+      "index.html",
+      "models/actor.onnx",
+      "results/browser-fixtures.json",
+      "results/summary.json",
+      "scene/insertion.xml",
+      "src/main.js",
+      "src/simulation.js",
+      "style.css"
+    ]
   }
 }

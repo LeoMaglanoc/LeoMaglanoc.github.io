@@ -1,0 +1,105 @@
+{
+  "sceneSha256": "5bf7ec318d4dc597c47d94ef6c5a200f80a3d9fca356452cf1fb3d4bc43f3953",
+  "assets": [
+    "assets/model2.stl",
+    "assets/model2__10.stl",
+    "assets/model2__11.stl",
+    "assets/model2__12.stl",
+    "assets/model2__13.stl",
+    "assets/model2__14.stl",
+    "assets/model2__15.stl",
+    "assets/model2__16.stl",
+    "assets/model2__17.stl",
+    "assets/model2__2.stl",
+    "assets/model2__3.stl",
+    "assets/model2__4.stl",
+    "assets/model2__5.stl",
+    "assets/model2__6.stl",
+    "assets/model2__7.stl",
+    "assets/model2__8.stl",
+    "assets/model2__9.stl"
+  ],
+  "arm": [
+    "left_joint1",
+    "left_joint2",
+    "left_joint3",
+    "left_joint4",
+    "left_joint5",
+    "left_joint6"
+  ],
+  "origin": [
+    -0.22,
+    -0.22,
+    0.759
+  ],
+  "home": [
+    -0.921800767798388,
+    1.9270796890107826,
+    1.6368532714622208,
+    -1.2805699092433491,
+    -3.856155491382672e-14,
+    0.6489955589965518
+  ],
+  "ik": [
+    [
+      2.188679245291723,
+      1.6603773584971946,
+      3.476808247161649e-16
+    ],
+    [
+      2.3980380618239794,
+      -3.161050172404338,
+      -0.19877203199864096
+    ],
+    [
+      3.274551708799472,
+      -4.31645452523567,
+      3.698024844087336
+    ],
+    [
+      -0.8765136469754095,
+      1.1554043528313969,
+      -3.896796876085977
+    ],
+    [
+      6.535212468452269e-12,
+      4.9572986711350595e-12,
+      -1.413668933670949e-27
+    ],
+    [
+      2.188679245291722,
+      1.6603773584971955,
+      -4.734456407921581e-16
+    ]
+  ],
+  "substeps": 20,
+  "horizon": 150,
+  "xyScale": 0.009,
+  "zTravel": 0.016,
+  "descendPerTick": 0.001,
+  "floor": 0.732,
+  "rim": 0.755,
+  "radialSlack": 0.002,
+  "depth": 0.008,
+  "dwell": 5,
+  "forceScale": 4.0,
+  "maxTilt": 0.025,
+  "standardCases": {
+    "centered": [
+      0.0,
+      0.0
+    ],
+    "offset": [
+      0.004,
+      -0.004
+    ],
+    "edge": [
+      -0.006,
+      0.006
+    ],
+    "outside": [
+      0.02,
+      -0.02
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "straight": {
+    "successes": 7,
+    "trials": 48,
+    "median_peak_load_n": 5.821
+  },
+  "spiral": {
+    "successes": 12,
+    "trials": 48,
+    "median_peak_load_n": 6.56
+  },
+  "ppo": {
+    "successes": 6,
+    "trials": 48,
+    "median_peak_load_n": 5.699
+  },
+  "paired": {
+    "ppo_only": 2,
+    "spiral_only": 8
+  },
+  "training_steps": 98304
+}

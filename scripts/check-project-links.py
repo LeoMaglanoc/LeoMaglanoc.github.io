@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
 ROUTES = [f'/{name}/' for name in (
     'party-panic', 'block-temple', 'scrap-orbit', 'rustzero', 'tiny-dreamer', 'slam',
-    'yam-sandbox', 'soccer', 'catchbot', 'g1', 'locomotion', 'euroguessr', 'dexterous-rl', 'loco-manipulation', 'parkour', 'portal'
+    'yam-sandbox', 'yam-insertion', 'soccer', 'catchbot', 'g1', 'locomotion', 'euroguessr', 'dexterous-rl', 'loco-manipulation', 'parkour', 'portal'
 )] + [f'/assets/interactive/{name}/index.html' for name in ('pong', 'flappy')]
 RETIRED = (
     'tiny-ego-vla', 'language-vision', 'block-world', 'dustfall-outpost',
@@ -72,6 +72,10 @@ def check():
         (ROOT / 'projects/yam-sandbox/scene/bimanual_scene.xml').read_bytes()
     ).digest():
         raise SystemExit('Published YAM scene changed; preserve its exact reference hash')
+    insertion = SITE / 'assets/interactive/yam-insertion'
+    contract = json.loads((insertion / 'contract.json').read_text())
+    if hashlib.sha256((insertion / 'scene/insertion.xml').read_bytes()).hexdigest() != contract['sceneSha256']:
+        raise SystemExit('Published insertion scene does not match its physics contract')
     for name, basename in [('scrap-orbit', 'index'), ('block-temple', 'index')]:
         for extension in ('html', 'js', 'wasm', 'pck'):
             folder = 'block-world' if extension == 'wasm' and name in ('scrap-orbit', 'block-temple') else name
