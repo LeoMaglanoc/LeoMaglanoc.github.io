@@ -817,6 +817,7 @@
       "results/browser-fixtures.json",
       "results/summary.json",
       "scene/insertion.xml",
+      "src/cross-section.js",
       "src/main.js",
       "src/simulation.js",
       "style.css"

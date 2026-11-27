@@ -6,6 +6,7 @@ const path = require('node:path');
 const url = process.env.INSERTION_URL || 'http://127.0.0.1:8765/assets/interactive/yam-insertion/?debug=1';
 const reports = process.env.INSERTION_REPORT || '/tmp/yam-insertion-browser.json';
 const screenshots = process.env.INSERTION_SCREENSHOTS;
+const disableWebGL = process.env.INSERTION_DISABLE_WEBGL === '1';
 const sizes = [
   ['desktop', 1440, 900, false],
   ['portrait', 390, 844, true],
@@ -16,9 +17,9 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || '/usr/bin/chromium',
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader',
-      '--use-gl=angle', '--use-angle=swiftshader'],
+      '--use-gl=angle', '--use-angle=swiftshader', ...(disableWebGL ? ['--disable-webgl'] : [])],
   });
-  const report = { browser: browser.version(), sizes: {} };
+  const report = { browser: browser.version(), disableWebGL, sizes: {} };
   try {
     for (const [name, width, height, mobile] of sizes) {
       const page = await browser.newPage({
@@ -49,6 +50,8 @@ async function main() {
         return { inViewport: footer.bottom <= innerHeight && node.scrollWidth <= innerWidth,
           canvasPixels: node.querySelector('canvas').width };
       });
+      const canvasLabel = await app.locator('canvas').getAttribute('aria-label');
+      assert.equal(canvasLabel.includes('cross-section'), disableWebGL);
       assert(controls.inViewport && controls.canvasPixels > 0 && canvas.height >= 85);
       const parity = await body.evaluate(() => window.insertion.parity);
       assert(parity.maxActionError < 2e-5 && parity.maxTargetError < 2e-6);

@@ -49,7 +49,7 @@ gzip -dc projects/yam-insertion/results/example-traces.json.gz | jq '."edge:stra
 
 [Chrome for Testing 158 results](results/chrome-validation.json) cover desktop 1440×900 and touch-emulated 390×844 portrait and 844×390 landscape. All three passed the live scenarios. The largest native/browser action error was 1.2e-7 in normalized action units and the largest actuator target error was 4.7e-9 rad. The phone runs used Chrome viewport and touch emulation on cloud Linux.
 
-The startup check compares deterministic browser actions and joint targets with native fixtures. The Chrome runner exercises observation assembly, centered seating, scripted seating, rim jam, pause/resume, reset, and the recovery example at desktop, phone portrait, and phone landscape sizes. Inference uses single-threaded ONNX Runtime WASM and MuJoCo 3.11.0. Three.js and all robot meshes are shared with existing site assets. See the [existing YAM project notices](../yam-sandbox/THIRD_PARTY_NOTICES.md) for the I2RT/YAM and runtime licenses.
+The startup check compares deterministic browser actions and joint targets with native fixtures. The Chrome runner exercises observation assembly, centered seating, scripted seating, rim jam, pause/resume, reset, and the recovery example at desktop, phone portrait, and phone landscape sizes. [The same Chrome checks passed with WebGL explicitly disabled](results/chrome-no-webgl.json). In that mode, the page draws a cross-section of the live fixture in X–Z while preserving the same simulation, policy, telemetry, and scoring. Inference uses single-threaded ONNX Runtime WASM and MuJoCo 3.11.0. Three.js and all robot meshes are shared with existing site assets. See the [existing YAM project notices](../yam-sandbox/THIRD_PARTY_NOTICES.md) for the I2RT/YAM and runtime licenses.
 
 ```sh
 npm ci --prefix projects/yam-sandbox
@@ -57,4 +57,5 @@ python3 -m http.server 8765
 # In a second shell:
 export NODE_PATH="$PWD/projects/yam-sandbox/node_modules"
 CHROME_PATH=/usr/bin/google-chrome node projects/yam-insertion/tools/browser-test.cjs
+INSERTION_DISABLE_WEBGL=1 CHROME_PATH=/usr/bin/google-chrome node projects/yam-insertion/tools/browser-test.cjs
 ```

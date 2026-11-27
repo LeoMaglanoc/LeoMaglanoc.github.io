@@ -1,0 +1,105 @@
+{
+  "browser": "158.0.8127.88",
+  "disableWebGL": true,
+  "sizes": {
+    "desktop": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "parity": {
+        "maxActionError": 1.1920928955078125e-7,
+        "maxTargetError": 4.6327768288279e-9
+      },
+      "centered": {
+        "tick": 19,
+        "depth_mm": 11.406361424486477,
+        "peak_load_n": 0
+      },
+      "jam": {
+        "tick": 150,
+        "depth_mm": -0.004631926717069135,
+        "peak_load_n": 6.120956256577655
+      },
+      "spiral": {
+        "tick": 45,
+        "depth_mm": 10.608564467951108
+      },
+      "recovery": {
+        "tick": 19,
+        "depth_mm": 11.125973772914133,
+        "peak_load_n": 0.847117854554874
+      },
+      "warnings": [
+        "ONNX Runtime reported unknown CPU vendor"
+      ],
+      "errors": []
+    },
+    "portrait": {
+      "viewport": [
+        390,
+        844
+      ],
+      "parity": {
+        "maxActionError": 1.1920928955078125e-7,
+        "maxTargetError": 4.6327768288279e-9
+      },
+      "centered": {
+        "tick": 19,
+        "depth_mm": 11.406361424486477,
+        "peak_load_n": 0
+      },
+      "jam": {
+        "tick": 150,
+        "depth_mm": -0.004631926717069135,
+        "peak_load_n": 6.120956256577655
+      },
+      "spiral": {
+        "tick": 45,
+        "depth_mm": 10.608564467951108
+      },
+      "recovery": {
+        "tick": 19,
+        "depth_mm": 11.125973772914133,
+        "peak_load_n": 0.847117854554874
+      },
+      "warnings": [
+        "ONNX Runtime reported unknown CPU vendor"
+      ],
+      "errors": []
+    },
+    "landscape": {
+      "viewport": [
+        844,
+        390
+      ],
+      "parity": {
+        "maxActionError": 1.1920928955078125e-7,
+        "maxTargetError": 4.6327768288279e-9
+      },
+      "centered": {
+        "tick": 19,
+        "depth_mm": 11.406361424486477,
+        "peak_load_n": 0
+      },
+      "jam": {
+        "tick": 150,
+        "depth_mm": -0.004631926717069135,
+        "peak_load_n": 6.120956256577655
+      },
+      "spiral": {
+        "tick": 45,
+        "depth_mm": 10.608564467951108
+      },
+      "recovery": {
+        "tick": 19,
+        "depth_mm": 11.125973772914133,
+        "peak_load_n": 0.847117854554874
+      },
+      "warnings": [
+        "ONNX Runtime reported unknown CPU vendor"
+      ],
+      "errors": []
+    }
+  }
+}

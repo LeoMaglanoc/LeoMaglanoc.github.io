@@ -1,6 +1,7 @@
 import { Mesh, MeshStandardMaterial } from 'three';
 import { Simulation, read } from './simulation.js';
 import { Renderer } from '../../yam-sandbox/src/renderer.js';
+import { CrossSection } from './cross-section.js';
 
 const element = id => document.getElementById(id);
 const sim = new Simulation();
@@ -34,6 +35,7 @@ function restart() {
 }
 
 function camera() {
+  if (view instanceof CrossSection) return;
   const landscape = innerHeight < 480;
   view.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
   view.setCameraPreset({
@@ -81,18 +83,25 @@ async function start() {
   if (sim.fixtures.cases.recovery) {
     element('offset').prepend(new Option('PPO recovery example', 'recovery', true, true));
   }
-  view = new Renderer({ canvas: element('scene'), mujoco: sim.mj, model: sim.model, data: sim.data,
-    geomGroups: [0, 2], shadows: false, maxGeoms: 200 });
-  view.initialize();
-  // Show the mounting shank above the contact cylinder using its local axis.
-  const pegId = sim.id('geom', 'peg');
-  const peg = Array.from(view.objects.values()).find(mesh => mesh.userData.geomId === pegId);
-  const shankMaterial = new MeshStandardMaterial({ color: '#879a95', metalness: .42, roughness: .45 });
-  const shank = new Mesh(peg.geometry, shankMaterial);
-  shank.position.z = -1.84;
-  shank.scale.set(1.12, 1.12, .87);
-  peg.add(shank);
-  view.setBackground('#132326');
+  const canvas = element('scene');
+  let shankMaterial;
+  // A successful context probe prevents Three.js from logging an error on machines
+  // with WebGL disabled. MuJoCo and ONNX do the same work in either display mode.
+  if (canvas.getContext('webgl2', { antialias: true, alpha: false })) {
+    view = new Renderer({ canvas, mujoco: sim.mj, model: sim.model, data: sim.data,
+      geomGroups: [0, 2], shadows: false, maxGeoms: 200 });
+    view.initialize();
+    const pegId = sim.id('geom', 'peg');
+    const peg = Array.from(view.objects.values()).find(mesh => mesh.userData.geomId === pegId);
+    shankMaterial = new MeshStandardMaterial({ color: '#879a95', metalness: .42, roughness: .45 });
+    const shank = new Mesh(peg.geometry, shankMaterial);
+    shank.position.z = -1.84;
+    shank.scale.set(1.12, 1.12, .87);
+    peg.add(shank);
+    view.setBackground('#132326');
+  } else {
+    view = new CrossSection(canvas, sim);
+  }
   camera();
   restart();
   element('loading').hidden = true;
@@ -110,7 +119,7 @@ async function start() {
     generation++;
     cancelAnimationFrame(frame);
     await pending;
-    shankMaterial.dispose();
+    shankMaterial?.dispose();
     view.dispose();
     await sim.dispose();
   });
