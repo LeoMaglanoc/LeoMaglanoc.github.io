@@ -77,8 +77,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  navigation-lab:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    env:
+      # ros2-navigation-lab's GitHub repository ID survives ownership transfers.
+      NAVIGATION_REPOSITORY_ID: "1452722521"
+      NAVIGATION_REVISION: 5ebbf0d55155daaded809f802c71ed7153caa729
+    steps:
+      - name: Restore the built navigation demo
+        id: navigation-cache
+        uses: actions/cache@v4
+        with:
+          path: dist/
+          key: ros2-navigation-lab-${{ env.NAVIGATION_REVISION }}
+
+      - name: Build the pinned ROS 2 Navigation Lab demo
+        if: steps.navigation-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://api.github.com/repositories/$NAVIGATION_REPOSITORY_ID/tarball/$NAVIGATION_REVISION" \
+            | tar -xz --strip-components=1
+          bash scripts/build-web.sh
+
+      - name: Upload the navigation demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: ros2-navigation-lab
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     runs-on: ubuntu-latest
+    needs: navigation-lab
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -165,6 +198,12 @@ jobs:
           cp -R projects/party-panic/dist/. _site/party-panic/
           test -f _site/party-panic/index.html
           test -f _site/party-panic/ammo/ammo.wasm.wasm
+
+      - name: Publish the navigation demo at /ros2-navigation-lab/
+        uses: actions/download-artifact@v4
+        with:
+          name: ros2-navigation-lab
+          path: _site/ros2-navigation-lab
 
       - name: Verify stable project routes and runtime files
         run: python3 scripts/check-project-links.py

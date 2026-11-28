@@ -12,6 +12,7 @@ SITE = ROOT / '_site'
 ROUTES = [f'/{name}/' for name in (
     'party-panic', 'block-temple', 'scrap-orbit', 'rustzero', 'tiny-dreamer', 'slam',
     'yam-sandbox', 'yam-insertion', 'soccer', 'catchbot', 'g1', 'locomotion', 'euroguessr', 'dexterous-rl', 'loco-manipulation', 'parkour', 'portal'
+    'ros2-navigation-lab',
 )] + [f'/assets/interactive/{name}/index.html' for name in ('pong', 'flappy')]
 RETIRED = (
     'tiny-ego-vla', 'language-vision', 'block-world', 'dustfall-outpost',
@@ -66,6 +67,9 @@ def check():
                 continue
             if not (SITE / entry['destination'] / file).is_file():
                 raise SystemExit(f'Missing runtime file: {entry["destination"]}/{file}')
+    for file in ('ros-runtime.js', 'ros_navigation.js', 'ros_navigation.wasm', 'nav_core.wasm'):
+        if not (SITE / 'ros2-navigation-lab' / file).is_file():
+            raise SystemExit(f'Missing ROS 2 Navigation Lab runtime file: {file}')
     # YAM references pin exact MJCF bytes; XML minification must not invalidate them.
     yam_scene = 'assets/interactive/yam-sandbox/scene/bimanual_scene.xml'
     if hashlib.sha256((SITE / yam_scene).read_bytes()).digest() != hashlib.sha256(
