@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
 ROUTES = [f'/{name}/' for name in (
     'party-panic', 'block-temple', 'scrap-orbit', 'rustzero', 'tiny-dreamer', 'slam',
-    'yam-sandbox', 'yam-insertion', 'soccer', 'catchbot', 'g1', 'locomotion', 'euroguessr', 'dexterous-rl', 'loco-manipulation', 'parkour', 'portal'
+    'yam-sandbox', 'yam-insertion', 'soccer', 'catchbot', 'g1', 'locomotion', 'euroguessr', 'dexterous-rl', 'loco-manipulation', 'parkour', 'portal',
     'ros2-navigation-lab',
 )] + [f'/assets/interactive/{name}/index.html' for name in ('pong', 'flappy')]
 RETIRED = (
