@@ -9,7 +9,7 @@
       content="Play a small AlphaZero-style agent that learned 6×6 Breakthrough through self-play. Rust, Burn, MCTS and WebAssembly."
     />
     <title>RustZero — learning through play</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=anneal-verification-1" />
   </head>
   <body>
     <header>
@@ -155,9 +155,27 @@
           >
         </p>
       </details>
+      <section id="verification" class="panel verification" aria-labelledby="verification-heading">
+        <div class="panel-heading">
+          <h2 id="verification-heading">What can we prove about RustZero?</h2>
+          <span>FORMAL VERIFICATION</span>
+        </div>
+        <p>Two small Rust functions connect the game to machine-checked specifications. The same source runs in this game and is checked in CI.</p>
+        <h3>One MCTS backup adds one visit</h3>
+        <pre><code>edge ≤ node &lt; 2³² − 1
+⇒ edge′ = edge + 1, node′ = node + 1, and edge′ ≤ node′</code></pre>
+        <p>After a simulation, RustZero uses the same increment function for the traversed edge and its parent. The proof covers both increments under the stated bound. The search caps cumulative visits to leave room for the additions in PUCT while a simulation runs.</p>
+        <h3>Moves address distinct policy logits</h3>
+        <pre><code>0 ≤ square &lt; 30, 0 ≤ direction &lt; 3
+⇒ index = 3 × square + direction &lt; 90 &lt; 108
+⇒ index / 3 = square and index % 3 = direction</code></pre>
+        <p>Integer division and remainder recover the original pair, so two different pairs cannot read the same logit. The move generator filters legal moves before search uses their logits to compute priors.</p>
+        <p>Anneal captures the Rust functions’ compiler intermediate representation (MIR). Lean checks each execution step against the expected result and checks the arithmetic bounds. The receipt covers these two functions on the Linux verification target. Native and WASM tests cover integration, including the case where the network assigns its highest logit to an illegal move. The recursive search, floating-point policy and value calculations, and playing strength are outside the proof scope.</p>
+        <a class="data-link" href="https://github.com/LeoMaglanoc/LeoMaglanoc.github.io/tree/main/projects/rustzero/verification">Read the Lean specification and proof ↗</a>
+      </section>
       <footer><span>Built to make learning visible.</span><span>6 × 6 · 108 actions · 11,757 parameters</span></footer>
     </main>
     <noscript>This demo requires JavaScript and WebAssembly.</noscript>
-    <script type="module" src="app.js?v=value-lookahead-1"></script>
+    <script type="module" src="app.js?v=anneal-verification-1"></script>
   </body>
 </html>

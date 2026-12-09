@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "compilation": {
+    "source_root": ".",
+    "crate_root": "kernels.rs",
+    "crate_name": "rustzero_verification",
+    "source_files": ["kernels.rs"]
+  },
+  "scope": { "kind": "selected_unit", "roots": ["next_visit_count", "policy_index"] },
+  "proof": {
+    "source_root": ".",
+    "sources": [
+      { "module": "Spec", "path": "Spec.lean", "role": "specification" },
+      { "module": "Proof", "path": "Proof.lean", "role": "proof" }
+    ]
+  }
+}

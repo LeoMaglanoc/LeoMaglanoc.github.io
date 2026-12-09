@@ -236,7 +236,7 @@ function start() {
   clearStats();
   render();
   updateEvidence();
-  worker = new Worker(new URL("./worker.js?v=value-lookahead-1", import.meta.url), { type: "module" });
+  worker = new Worker(new URL("./worker.js?v=anneal-verification-1", import.meta.url), { type: "module" });
   worker.onmessage = ({ data }) => {
     if (data.id !== requestId) return;
     if (data.type === "error") {

@@ -109,9 +109,103 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  rustzero-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: projects/rustzero
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bubblewrap for Lean containment
+        run: |
+          if ! command -v bwrap >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          if [ ! -f /etc/apparmor.d/bwrap ] && command -v apparmor_parser >/dev/null 2>&1; then
+            sudo tee /etc/apparmor.d/bwrap >/dev/null <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+            include if exists <local/bwrap>
+          }
+          PROFILE
+            sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-anneal
+            ~/.cache/anneal
+          key: rustzero-anneal-0.2.0-alpha.16-ubuntu24
+      - name: Install pinned Anneal and its pinned toolchain
+        run: |
+          if ! cargo anneal --version | grep -Fxq 'cargo-anneal 0.2.0-alpha.16'; then
+            cargo install --locked cargo-anneal --version '=0.2.0-alpha.16'
+          fi
+          cargo anneal setup
+      - name: Check both proofs and reject altered functions
+        run: bash verification/check.sh "$RUNNER_TEMP/rustzero-verification"
+      - name: Upload verification receipt and mutation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustzero-verification
+          path: ${{ runner.temp }}/rustzero-verification/
+          if-no-files-found: warn
+
+  rustzero-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: projects/rustzero
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/projects/rustzero/target
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Rust and the WebAssembly target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup override set 1.100.1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/wasm-bindgen
+            ~/.cargo/registry
+            projects/rustzero/target
+          key: rustzero-browser-1.100.1-0.2.122-${{ hashFiles('projects/rustzero/Cargo.lock') }}
+      - name: Install pinned wasm-bindgen
+        run: |
+          if ! wasm-bindgen --version | grep -Fxq 'wasm-bindgen 0.2.122'; then
+            cargo install --locked wasm-bindgen-cli --version '=0.2.122'
+          fi
+      - name: Test RustZero and rebuild its browser module
+        run: |
+          cargo test --locked --lib -j 2
+          sh scripts/build-web.sh
+          npm run test:wasm
+          npm run test:worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustzero-browser
+          path: projects/rustzero/web/pkg/
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     runs-on: ubuntu-latest
-    needs: navigation-lab
+    needs: [navigation-lab, rustzero-proof, rustzero-browser]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -136,6 +230,12 @@ jobs:
 
       - name: Publish active browser project assets
         run: python3 scripts/publish-project-assets.py --site-only
+
+      - name: Use the RustZero browser module built from this commit
+        uses: actions/download-artifact@v4
+        with:
+          name: rustzero-browser
+          path: assets/interactive/rustzero/pkg
 
       - name: Setup Node
         uses: actions/setup-node@v4

@@ -1,5 +1,5 @@
-import init, { Game } from "./pkg/rustzero.js?v=value-lookahead-1";
-const initialize = () => init({ module_or_path: new URL("./pkg/rustzero_bg.wasm?v=value-lookahead-1", import.meta.url) });
+import init, { Game } from "./pkg/rustzero.js?v=anneal-verification-1";
+const initialize = () => init({ module_or_path: new URL("./pkg/rustzero_bg.wasm?v=anneal-verification-1", import.meta.url) });
 let game,
   epoch = 0;
 self.onmessage = async ({ data }) => {

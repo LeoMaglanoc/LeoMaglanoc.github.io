@@ -7,3 +7,6 @@ pub mod model;
 pub mod training;
 
 pub mod history;
+
+#[path = "../verification/kernels.rs"]
+mod verification_kernels;

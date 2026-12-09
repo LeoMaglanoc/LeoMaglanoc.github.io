@@ -1,5 +1,6 @@
 //! Squares are row-major, row zero at White's home rank. White moves toward row 5.
 //! Actions always index the canonical board, rotated 180 degrees for Black.
+use crate::verification_kernels::policy_index;
 use serde::{Deserialize, Serialize};
 pub const ACTIONS: usize = 108;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,7 +71,7 @@ impl Position {
                 }
                 let t = (s / 6 + 1) * 6 + x as usize;
                 if own >> t & 1 == 0 && (d != 1 || opp >> t & 1 == 0) {
-                    moves.push(s * 3 + d)
+                    moves.push(policy_index(s as u32, d as u32) as usize)
                 }
             }
         }

@@ -813,3 +813,21 @@ body.local .meter {
     min-width: 650px;
   }
 }
+
+.verification {
+  padding: clamp(16px, 3vw, 28px);
+}
+.verification h3 {
+  margin: 22px 0 8px;
+}
+.verification p {
+  max-width: 76ch;
+  line-height: 1.6;
+}
+.verification pre {
+  padding: 12px;
+  background: #f3efe6;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,5 @@
 use crate::game::Position;
+use crate::verification_kernels::next_visit_count;
 use rand::Rng;
 use serde::Serialize;
 pub trait Evaluator {
@@ -93,9 +94,9 @@ fn simulate(node: &mut Node, eval: &impl Evaluator, c: f32) -> f32 {
         }
     };
     let value = -child_value;
-    e.visits += 1;
+    e.visits = next_visit_count(e.visits);
     e.sum += value;
-    node.visits += 1;
+    node.visits = next_visit_count(e.visits);
     value
 }
 pub struct Search {
@@ -141,7 +142,9 @@ impl Search {
         }
     }
     pub fn run(&mut self, eval: &impl Evaluator, n: usize) {
-        for _ in 0..n {
+        // A descendant and its edges cannot have more visits than the root.
+        let remaining = (u32::MAX - self.root.visits) as usize;
+        for _ in 0..n.min(remaining) {
             if self.root.position.terminal().is_none() {
                 simulate(&mut self.root, eval, self.c);
             }
@@ -262,6 +265,50 @@ mod tests {
             (logits, 0.)
         }
     }
+    #[test]
+    fn search_excludes_illegal_highest_logit() {
+        struct IllegalPrior;
+        impl Evaluator for IllegalPrior {
+            fn evaluate(&self, _: &Position) -> ([f32; 108], f32) {
+                let mut logits = [0.; 108];
+                logits[107] = 1000.;
+                (logits, 0.)
+            }
+        }
+
+        let position = Position::default();
+        let legal = position.legal();
+        let mut search = Search::new(position, &IllegalPrior, 1.5);
+        search.run(&IllegalPrior, 4);
+        search.run(&IllegalPrior, 5);
+        let stats = search.stats();
+        assert_eq!(
+            stats.iter().map(|edge| edge.action).collect::<Vec<_>>(),
+            legal
+        );
+        assert!(
+            stats
+                .iter()
+                .all(|edge| edge.prior.is_finite() && edge.prior > 0.)
+        );
+        assert_eq!(stats.iter().map(|edge| edge.visits).sum::<u32>(), 9);
+        assert!(legal.contains(&search.best().unwrap()));
+    }
+
+    #[test]
+    fn search_respects_cumulative_visit_limit() {
+        let mut search = Search::new(Position::default(), &Uniform, 1.5);
+        search.run(&Uniform, 0);
+        assert_eq!(search.root.visits, 0);
+        search.root.edges.truncate(1);
+        search.root.visits = u32::MAX - 1;
+        search.root.edges[0].visits = u32::MAX - 1;
+        search.run(&Uniform, 2);
+        search.run(&Uniform, 1);
+        assert_eq!(search.root.visits, u32::MAX);
+        assert_eq!(search.root.edges[0].visits, u32::MAX);
+    }
+
     #[test]
     fn unvisited_edges_retain_prior() {
         let p = Position::default();
