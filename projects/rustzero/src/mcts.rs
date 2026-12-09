@@ -96,7 +96,7 @@ fn simulate(node: &mut Node, eval: &impl Evaluator, c: f32) -> f32 {
     let value = -child_value;
     e.visits = next_visit_count(e.visits);
     e.sum += value;
-    node.visits = next_visit_count(e.visits);
+    node.visits = next_visit_count(node.visits);
     value
 }
 pub struct Search {
