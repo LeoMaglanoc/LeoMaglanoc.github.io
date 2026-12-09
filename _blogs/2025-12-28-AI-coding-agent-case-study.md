@@ -14,6 +14,7 @@ I 'vibecoded' in less than an hour without writing a single code line and having
 
 Interactive demos and games, newest first by creation date:
 
+- [October 1962 — The Private Bargain]({{ "/assets/interactive/october-1962/" | relative_url }}) · play a game-theory model of the Cuban Missile Crisis
 - [YAM Peg Insertion]({{ "/yam-insertion/" | relative_url }}) 
 - [ROS2 Navigation]({{ "ros2-navigation-lab/" | relative_url }})
 - [Tiny World Planner]({{ "/tiny-world-planner/" | relative_url }})

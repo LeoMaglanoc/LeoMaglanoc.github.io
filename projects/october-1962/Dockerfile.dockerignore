@@ -1,0 +1,9 @@
+**
+!assets/
+!assets/interactive/
+!assets/interactive/october-1962/
+!assets/interactive/october-1962/**
+!projects/
+!projects/october-1962/
+!projects/october-1962/model.test.mjs
+!projects/october-1962/preview.mjs
