@@ -210,14 +210,22 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets/interactive/october-1962
+            projects/october-1962
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Test and serve the model in Docker
         run: |
           docker build --file projects/october-1962/Dockerfile --tag october-1962 .
-          docker run --detach --rm --name october-1962 --publish 127.0.0.1:8080:8080 october-1962
-          curl --fail --silent --show-error --retry 8 --retry-connrefused http://127.0.0.1:8080/assets/interactive/october-1962/ > /dev/null
+          docker run --detach --name october-1962 --publish 127.0.0.1:8080:8080 october-1962
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 1 \
+            http://127.0.0.1:8080/assets/interactive/october-1962/ > /dev/null
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs october-1962
       - name: Exercise the Docker preview in Google Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/october-browser" --no-audit --no-fund playwright-core@1.56.1
@@ -302,6 +310,13 @@ jobs:
           sudo apt-get install -y imagemagick
           export JEKYLL_ENV=production
           bundle exec jekyll build
+
+      - name: Verify the October 1962 blog link and runtime files
+        run: |
+          grep -F 'href="/assets/interactive/october-1962/"' _site/blog/AI-coding-agent-case-study/index.html
+          for asset in index.html style.css app.mjs model.mjs; do
+            test -s "_site/assets/interactive/october-1962/$asset"
+          done
 
       - name: Purge unused CSS
         run: npx --yes purgecss@6.0.0 -c purgecss.config.js
