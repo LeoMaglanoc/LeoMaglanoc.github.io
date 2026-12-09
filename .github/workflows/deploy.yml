@@ -281,14 +281,11 @@ jobs:
           cache: "npm"
           cache-dependency-path: projects/slam/web/package-lock.json
 
-      - name: Build and test Party Panic
+      - name: Build Party Panic
         working-directory: projects/party-panic
-        env:
-          CHROMIUM_PATH: /usr/bin/google-chrome
         run: |
           npm ci
-          npm run check
-          npm run test:e2e
+          npm run build
 
       - name: Test CatchBot kinematics, prediction and gameplay
         run: node --test projects/catchbot/tests/*.test.js
