@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive bargaining game about the Cuban Missile Crisis. Make an offer, solve the game, and compare the result with the historical record.">
+  <meta name="theme-color" content="#f5f0e5">
+  <title>October 1962 · The private bargain</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="/blog/AI-coding-agent-case-study/">← All experiments</a>
+    <time datetime="1962-10-27">27 October 1962</time>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">The private bargain</h1>
+      <p>Washington wants Soviet missiles out of Cuba. Moscow has publicly asked for U.S. missiles to come out of Turkey. You’re advising Kennedy. What can you offer that both sides will accept?</p>
+      <a class="source" href="https://history.state.gov/historicaldocuments/frus1961-63v10-12mSupp/d435">Read the October 27 briefing ↗</a>
+    </section>
+    <div class="workspace">
+      <section class="play" aria-labelledby="play-title">
+        <h2 id="play-title">Make an offer</h2>
+        <form id="play-form">
+          <fieldset id="offers">
+            <legend>Washington’s move</legend>
+          </fieldset>
+          <div class="prediction">
+            <label for="prediction">Your prediction for Moscow</label>
+            <select id="prediction" required>
+              <option value="">Choose a response</option>
+              <option value="accept">Accepts the deal</option>
+              <option value="reject">Rejects the deal</option>
+            </select>
+          </div>
+          <button type="submit" class="primary">Run this move</button>
+        </form>
+        <p id="result" class="result" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="analysis" aria-labelledby="analysis-title">
+        <div class="section-head">
+          <h2 id="analysis-title">Solve the game</h2>
+          <button type="button" class="reset" id="reset">Reset assumptions</button>
+        </div>
+        <div class="sliders">
+          <label for="credibility">
+            <span>Private assurance credibility <output id="credibility-value" for="credibility"></output></span>
+            <input id="credibility" type="range" min="0" max="1" step="0.025" value="0.75">
+          </label>
+          <label for="publicCost">
+            <span>Cost of a public concession <output id="publicCost-value" for="publicCost"></output></span>
+            <input id="publicCost" type="range" min="0" max="6" step="0.25" value="5">
+          </label>
+          <label for="standoff">
+            <span>Moscow’s payoff from waiting <output id="standoff-value" for="standoff"></output></span>
+            <input id="standoff" type="range" min="0" max="6" step="0.1" value="3">
+          </label>
+        </div>
+        <p id="before-solving" class="before-solving">Run your move to reveal Moscow’s response and compare every branch.</p>
+        <div id="solution" hidden>
+          <p id="equilibrium" class="equilibrium" aria-live="polite"></p>
+          <div id="tree" class="tree" aria-label="Game tree showing Washington’s choices and Moscow’s responses"></div>
+          <div class="threshold">
+            <h3>When does Moscow accept the private deal?</h3>
+            <p id="inequality" class="equation"></p>
+            <p id="threshold-explanation"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <details class="reading">
+      <summary>How the model works</summary>
+      <div>
+        <p><strong>Start at the end.</strong> Moscow compares the value of the offer with the value of continuing the standoff. Washington then compares the outcomes Moscow would actually choose. This is backward induction.</p>
+        <p>Payoffs below are teaching assumptions. <var>c</var> is Washington’s cost of going public, <var>q</var> is how much Moscow credits the private assurance, and <var>r</var> is Moscow’s value of waiting. All rejected offers and the no-offer branch give Washington 0 and Moscow <var>r</var>.</p>
+        <dl class="payoff-key">
+          <div><dt>Accept the pledge alone</dt><dd>Washington 6 · Moscow 1</dd></div>
+          <div><dt>Accept the public commitment</dt><dd>Washington 4 − <var>c</var> · Moscow 5</dd></div>
+          <div><dt>Accept the private commitment</dt><dd>Washington 4 · Moscow 1 + 4<var>q</var></dd></div>
+        </dl>
+        <p>When equally satisfied, Moscow accepts by convention. The solver shows every tied best move for Washington given that convention. Continued standoff ends this round. The model puts alliance politics into Washington’s public cost and gives Cuba and Turkey no separate turns.</p>
+        <a href="https://oyc.yale.edu/economics/econ-159/lecture-17">Open Yale Courses · Backward induction and bargaining ↗</a>
+      </div>
+    </details>
+
+    <details class="reading" id="history">
+      <summary>What happened in October 1962</summary>
+      <div>
+        <ol class="timeline">
+          <li><strong>October 26.</strong> Khrushchev’s private letter opened a path involving a U.S. non-invasion pledge. <a href="https://history.state.gov/historicaldocuments/frus1961-63v06/d65">Read the letter ↗</a></li>
+          <li><strong>October 27.</strong> Moscow publicly raised the Turkey missiles. That evening, Robert Kennedy privately conveyed that the U.S. would remove them. <a href="https://nsarchive.gwu.edu/document/29362-document-1-soviet-embassy-telegram-soviet-foreign-ministry-ambassador-dobrynin">Read Dobrynin’s telegram ↗</a></li>
+          <li><strong>October 28.</strong> Khrushchev publicly announced the withdrawal from Cuba. In private, he told Kennedy the confidential Turkey assurance had informed his public response. <a href="https://nsarchive.gwu.edu/document/29364-document-3-kremlin-letter-nikita-khrushchev-john-f-kennedy-confirming-missile-crisis">Read Khrushchev’s private letter ↗</a></li>
+        </ol>
+        <p>The historical record supports treating confidentiality as part of the bargain. Try lowering Moscow’s payoff from waiting below 1 to explore when a non-invasion pledge alone would suffice under this model.</p>
+      </div>
+    </details>
+  </main>
+  <noscript><p class="noscript">Enable JavaScript to play the bargaining game.</p></noscript>
+</body>
+</html>
