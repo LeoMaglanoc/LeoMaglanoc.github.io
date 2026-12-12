@@ -1,7 +1,7 @@
 name: Altstadt Chrome
 on:
   push:
-    branches: [main]
+    branches: [main, altstadt-live-check]
     paths: ['projects/altstadt/**', 'assets/interactive/altstadt/**', '.github/workflows/altstadt.yml']
   workflow_dispatch:
 permissions:
@@ -25,7 +25,7 @@ jobs:
           npm ci --no-audit --no-fund
           curl -fsS --retry 4 --retry-all-errors localhost:8080/game.js -o /tmp/built.js
           cmp /tmp/built.js ../../assets/interactive/altstadt/game.js
-          npm test
+          URL=https://leomaglanoc.github.io/assets/interactive/altstadt/ npm test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
