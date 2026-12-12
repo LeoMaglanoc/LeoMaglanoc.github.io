@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Periapsis · Operation Long Night</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="hud"></canvas>
+    <section id="menu">
+      <header>
+        <svg
+          viewBox="0 0 64 48"
+          width="46"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+        >
+          <circle cx="32" cy="24" r="19" />
+          <ellipse
+            cx="32"
+            cy="24"
+            rx="33"
+            ry="7"
+            transform="rotate(-30 32 24)"
+          />
+          <circle cx="49" cy="10" r="4" fill="currentColor" /></svg
+        >ORBITAL COMMAND
+      </header>
+      <main>
+        <div class="over" id="episode">
+          01 &nbsp; / &nbsp; OPERATION LONG NIGHT
+        </div>
+        <h1>PERIAPSIS</h1>
+        <p id="story">
+          Five transports. Eight minutes to jump.<br />Fly escort through the
+          rings of Aster.
+        </p>
+        <div class="actions">
+          <button id="start">Launch mission <span>↗</span></button
+          ><button id="guide">Flight manual</button>
+        </div>
+      </main>
+      <footer>
+        <span>ASTER &nbsp; / &nbsp; RING PLANE</span>
+        <span>V.1.0 &nbsp; + &nbsp; LM LABS</span>
+      </footer>
+    </section>
+    <nav>
+      <button id="audio" aria-label="Toggle sound">Sound on</button
+      ><button id="view" hidden>POV</button
+      ><button id="pause" hidden aria-label="Pause">Ⅱ</button>
+    </nav>
+    <article hidden>
+      <div class="over">PERIAPSIS &nbsp; / &nbsp; 01</div>
+      <h2>Flight manual</h2>
+      <p>
+        Steer with WASD, arrows or drag anywhere. Hold Space, click or hold Fire
+        to shoot. A red diamond turns solid when locked. In portrait, firing is
+        automatic.
+      </p>
+      <p>
+        Hold Shift or Boost for a speed burst. Release to recharge. Dodge ice
+        and cross cyan rings to restore your hull. During Lifeline, four escaped
+        drones cost one transport.
+      </p>
+      <p>
+        Press C or POV for nose view. Esc pauses. Press I or tap telemetry to
+        inspect the simulation.
+      </p>
+      <button id="back">Close</button>
+    </article>
+    <aside hidden>
+      <button id="boost">Boost</button><button id="fire">Fire</button>
+    </aside>
+    <button id="inspect" hidden>Telemetry</button>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

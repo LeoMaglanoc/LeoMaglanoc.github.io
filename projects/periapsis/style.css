@@ -1,0 +1,286 @@
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: #040b15;
+  color: #f6f7fa;
+  font:
+    14px Arial,
+    sans-serif;
+  overflow: hidden;
+}
+canvas,
+section {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#hud {
+  pointer-events: none;
+}
+section {
+  background:
+    linear-gradient(90deg, rgba(1, 7, 17, 0.83), transparent 70%),
+    linear-gradient(transparent 74%, #030914cc);
+}
+main,
+header,
+footer {
+  position: absolute;
+  left: 6vw;
+}
+header,
+footer,
+nav,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+header,
+footer,
+nav,
+.over,
+button {
+  font: 600 11px/1.3 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+header {
+  top: 6%;
+  letter-spacing: 0.24em;
+}
+svg,
+.over {
+  color: #ff9862;
+}
+footer {
+  bottom: 6%;
+  right: 6%;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #bccad7;
+}
+main {
+  top: 50%;
+  transform: translateY(-46%);
+}
+h1 {
+  font:
+    500 7.6vw/1 Arial,
+    sans-serif;
+  letter-spacing: 0.105em;
+  margin: 20px 0 16px;
+}
+p {
+  font-size: clamp(15px, 1.3vw, 20px);
+  line-height: 1.55;
+  color: #d1dce7;
+  margin: 0 0 32px;
+}
+button {
+  color: white;
+  cursor: pointer;
+  background: #050d19a8;
+  border: 1px solid #ffffff54;
+  padding: 16px 21px;
+  border-radius: 4px;
+  min-height: 44px;
+}
+button:hover,
+button:active {
+  background: #36536e;
+}
+#start,
+#back {
+  background: #ff935a;
+  border-color: #ff935a;
+  color: #13100e;
+}
+#start:hover,
+#back:hover {
+  background: #ffc38d;
+}
+#start span {
+  margin-left: 20px;
+  font-size: 15px;
+}
+nav {
+  position: fixed;
+  right: 4%;
+  top: 5%;
+  gap: 6px;
+}
+nav button,
+#inspect {
+  padding: 9px 13px;
+  font-size: 10px;
+}
+article {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #091422fa;
+  border: 1px solid #47627b;
+  padding: 28px;
+  width: min(490px, 94%);
+  max-height: 94%;
+  overflow: auto;
+  z-index: 4;
+}
+article,
+article * {
+  touch-action: pan-y;
+}
+article p {
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+aside {
+  position: fixed;
+  bottom: max(7%, env(safe-area-inset-bottom));
+  right: 5%;
+  display: flex;
+  align-items: end;
+  gap: 14px;
+}
+aside button {
+  border-radius: 100%;
+  padding: 0;
+  width: 70px;
+  height: 70px;
+  background: #16365388;
+}
+#fire {
+  width: 88px;
+  height: 88px;
+  background: #8c402c88;
+  border-color: #ff935a;
+}
+#inspect {
+  position: fixed;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0;
+  background: none;
+  color: #b5c7d7;
+}
+[hidden] {
+  display: none !important;
+}
+@media (orientation: portrait) {
+  section {
+    background: linear-gradient(transparent 42%, #030916de 70%, #030916);
+  }
+  main {
+    top: auto;
+    bottom: 10%;
+    transform: none;
+  }
+  h1 {
+    font-size: 13.6vw;
+    margin: 14px 0;
+  }
+  header {
+    font-size: 9px;
+    top: 3%;
+    gap: 7px;
+  }
+  nav {
+    top: 2.5%;
+  }
+  footer {
+    bottom: 3%;
+    font-size: 8px;
+  }
+  p {
+    margin-bottom: 20px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions button {
+    font-size: 10px;
+    padding: 14px 10px;
+  }
+  #start span {
+    margin-left: 6px;
+  }
+  aside {
+    bottom: 3%;
+  }
+  #fire {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  header,
+  nav {
+    top: 3%;
+  }
+  footer {
+    bottom: 3%;
+  }
+  h1 {
+    margin: 10px 0;
+    font-size: 8vw;
+  }
+  p {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  button {
+    padding: 10px 13px;
+  }
+  aside button {
+    width: 54px;
+    height: 54px;
+  }
+  #fire {
+    width: 66px;
+    height: 66px;
+  }
+  header svg {
+    width: 34px;
+  }
+  main {
+    transform: translateY(-45%);
+  }
+}
+@media (orientation: portrait) {
+  #inspect {
+    left: 54%;
+    bottom: 0;
+    font-size: 9px;
+  }
+  header {
+    text-shadow: 0 1px 5px #000;
+  }
+  section {
+    background: linear-gradient(
+      #020a1766,
+      transparent 23%,
+      transparent 42%,
+      #030916df 68%,
+      #030916
+    );
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  h1 {
+    font-size: 7vw;
+  }
+}
+@media (max-width: 390px) {
+  nav button {
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+}

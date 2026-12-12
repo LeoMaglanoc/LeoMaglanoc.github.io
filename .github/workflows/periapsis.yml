@@ -1,0 +1,32 @@
+name: Periapsis flight check
+on:
+  push:
+    paths: ['projects/periapsis/**', 'periapsis/**', '.github/workflows/periapsis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: projects/periapsis
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/periapsis
+            periapsis
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker compose up --build -d
+      - run: npm ci && npm test
+      - run: |
+          CHROME=$(which google-chrome) node tests/check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flight-checks
+          path: projects/periapsis/results

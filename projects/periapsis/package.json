@@ -1,0 +1,24 @@
+{
+  "name": "periapsis",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node tests/sim.mjs",
+    "build": "tsc --noEmit && vite build --base ./",
+    "dev": "vite",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
