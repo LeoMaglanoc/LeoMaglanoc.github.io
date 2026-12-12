@@ -22,6 +22,7 @@ try {
       });
     });
   await p.goto(process.env.URL || "http://127.0.0.1:4173/");
+  await p.waitForSelector("#start:enabled");
   await p.tap("#start");
   await p.tap("#inspect");
   const cdp = await p.context().newCDPSession(p);

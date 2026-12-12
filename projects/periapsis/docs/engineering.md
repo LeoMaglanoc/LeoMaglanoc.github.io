@@ -43,3 +43,7 @@ For visual experiments isolate the change to one generator, keep seeds fixed, re
 1. Capture hardware traces in Android Chrome after several complete runs. Separate vertex load, fragment cost, CPU scene traversal and GPU synchronization before raising object counts. Test a reduced-detail escort mesh first.
 2. Replace camera-fixed rings with a direction-aware sky and measure the extra mobile cost. Keep the current bake for comparison.
 3. For experimental controllers, wrap Mission.step in a headless environment. Save randomized scenario seeds, inputs, simulation revision and outcomes. Compare held-out runs with the deterministic pilot. No neural checkpoints exist in this release.
+
+### v1.1 · Browser compatibility
+
+src/main.ts selects the renderer before enabling launch. src/lite.ts rasterizes the generated meshes with a depth-sorted triangle pass at startup and draws cached sprites onto a 2D canvas during play. The flight model stays in sim.ts. Test both launch paths when changing the mesh layouts. The Lite scene abbreviates the hangar, debris and traffic. The UI now explicitly hides the HUD at mission end and on pause to prevent stale pixels during fast replay.

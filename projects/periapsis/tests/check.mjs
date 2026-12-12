@@ -8,6 +8,7 @@ const browser = await chromium.launch({
     "--no-sandbox",
     "--enable-unsafe-swiftshader",
     "--use-angle=swiftshader",
+    ...(process.env.LITE ? ["--disable-webgl"] : []),
   ],
 });
 try {
@@ -52,6 +53,11 @@ try {
         });
       });
     await p.goto(process.env.URL || "http://127.0.0.1:4173/");
+    await p.waitForSelector("#start:enabled");
+    assert.equal(
+      (await p.locator("footer").innerText()).includes("LITE"),
+      !!process.env.LITE,
+    );
     await p.waitForTimeout(900);
     const snap = async (s) =>
       p.screenshot({ path: "results/" + width + s + ".jpg", quality: 90 });

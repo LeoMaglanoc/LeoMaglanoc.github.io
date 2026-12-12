@@ -44,6 +44,10 @@ The check targets http://127.0.0.1:4173/ by default. Set URL to the deployed rou
 
 The website stores the source in projects/periapsis and the static build in periapsis at its root. Copy the contents of dist into that publication directory after each build. Remove stale hashed assets belonging to this project only. Commit both directories together. The Periapsis flight check workflow runs Docker and Chrome independently of the website's Deploy site workflow. Check both jobs and the public link. Deployment serves the checked-in release, so a green container job alone cannot establish publication.
 
-The accompanying Git bundle contains the independent development history. Clone it with `git clone periapsis.bundle periapsis` and inspect `git tag`. Start changes from v1.0. Earlier tags are construction milestones, some intentionally incomplete. In an independent checkout use the same commands from the repository root. See docs/engineering.md for generator parameters, limitations and the next experiments.
+The accompanying Git bundle contains the independent development history. Clone it with `git clone periapsis.bundle periapsis` and inspect `git tag`. Start changes from v1.1. Earlier tags are construction milestones, some intentionally incomplete. In an independent checkout use the same commands from the repository root. See docs/engineering.md for generator parameters, limitations and the next experiments.
 
 Three.js is bundled under its [MIT license](public/three-license.txt).
+
+## Graphics compatibility
+
+v1.1 chooses the WebGL 2 flight scene by default. When the graphics context is unavailable, the footer reads Canvas / Lite. That path uses Canvas 2D with the same flight simulation, controls, mission timing and HUD. It projects the generated meshes into cached sprites and simplifies the background, hangar and effects. The triangle and draw-call counters are WebGL only. Set LITE=1 before the Chrome check or replay to disable WebGL deliberately and exercise the fallback.

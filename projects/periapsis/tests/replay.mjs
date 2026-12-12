@@ -6,7 +6,11 @@ import fs from "node:fs";
 fs.mkdirSync("results", { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || "/usr/bin/google-chrome",
-  args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+  args: [
+    ...(process.env.LITE ? ["--disable-webgl"] : []),
+    "--enable-unsafe-swiftshader",
+    "--use-angle=swiftshader",
+  ],
 });
 try {
   const p = await browser.newPage({ viewport: { width: 640, height: 360 } });
@@ -29,6 +33,7 @@ try {
     };
   });
   await p.goto(process.env.URL || "http://127.0.0.1:4173/");
+  await p.waitForSelector("#start:enabled");
   await p.evaluate(() => {
     window.frame(0);
     document.querySelector("#audio").click();
