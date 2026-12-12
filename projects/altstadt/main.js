@@ -4,8 +4,8 @@ let seed=1867
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),pick=a=>a[Math.floor(rand()*a.length)]
 const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(64,1,.12,450)
 scene.fog=new T.FogExp2(0xffdfbf,.0054)
-const sun=new T.DirectionalLight(0xffe2b9,2.1)
-sun.position.set(-65,98,57);scene.add(sun,new T.HemisphereLight(0xfffaff,0xb3bdd7,1.66))
+const sun=new T.DirectionalLight(0xffe2b9,2.55)
+sun.position.set(-65,98,57);scene.add(sun,new T.HemisphereLight(0xfffaff,0xa2b4d7,1.33))
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
 sun.castShadow=true;sun.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches?1024:2048)
 Object.assign(sun.shadow.camera,{left:-108,right:108,top:108,bottom:-108,near:.5,far:300});sun.shadow.normalBias=.09
@@ -35,7 +35,7 @@ function cyl(x,y,z,r,h,color,top=r,n=12,p=staticRoot){
 }
 function paint(map,basic=false){return basic?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map})}
 function sign(str,bg='#24394a',fg='#fff',font='bold 54px Arial'){
- return paint(tex(512,96,c=>{c.fillStyle=bg;c.fillRect(0,0,512,96);c.fillStyle=fg;c.textAlign='center';c.fillText(str,256,68,470)}))
+ return paint(tex(512,96,c=>{c.fillStyle=bg;c.fillRect(0,0,512,96);c.fillStyle=fg;c.font=font;c.textAlign='center';c.fillText(str,256,68,470)}))
 }
 const walls=[],blocks=[]
 function wall(x,z,w,d,h,color){walls.push([x,z,w/2,d/2,h]);if(w>6)blocks.push(walls.at(-1));box(color,x,h/2,z,w,h,d)}
@@ -179,6 +179,10 @@ for(let s of [-1,1]){
  for(let i=-5;i<=5;i++)shop(i*16,s*60,16,15+Math.floor(rand()*3)*3.6,s>0?pi:0)
  for(let i=-3;i<=3;i++)shop(s*90,i*16,16,15+Math.floor(rand()*3)*3.6,-s*pi/2)
 }
+for(let x of [-47,22,44]){
+ cyl(x,5.1,-19,.054,10.2,0x584237)
+ for(let j=0;j<7;j++)box(j%2?0xf8f8ed:0x2785c5,x+.84,9.78-j*.45,-19,1.61,.456,.082)
+}
 const ubahn=sign('U   Marienplatz','#145389')
 for(let s of [-1,1]){
  for(let i=-3;i<=3;i++){
@@ -222,6 +226,7 @@ function vehicle(color,hero=false){
  const part=(x,y,z,w,h,d,m)=>box(m,x,y,z,w,h,d,p)
  let body=new T.MeshPhongMaterial({color,shininess:26,specular:0xbb9671})
  part(0,.41,0,1.94,.26,4.2,dark)
+ part(0,.39,2.1,1.96,.14,.23,dark)
  part(0,.68,0,2,.52,4.32,body);part(0,.94,0,1.86,.12,4.18,body)
  part(0,1.18,.12,1.69,.55,1.79,glass);part(0,1.48,.13,1.64,.11,1.73,body)
  for(let s of [-1,1]){
@@ -236,11 +241,24 @@ function vehicle(color,hero=false){
  part(s*.65,.75,2.17,.65,.215,.05,dark)
  for(let j=0;j<3;j++)part(s*(.48+j*.17),.765,2.2,.115,.15,.035,red)
  part(s*.64,.75,-2.17,.61,.16,.04,0xffffdb)
- cyl(s*.7,.325,2.14,.093,.22,0x969da0,.093,10,p).rotation.x=pi/2
+ cyl(s*.7,.345,2.19,.079,.17,0x969da0,.079,10,p).rotation.x=pi/2
+ cyl(s*.7,.345,2.278,.062,.015,dark,.062,10,p).rotation.x=pi/2
+ part(s*.94,.84,0,.2,.24,4.15,body)
+ part(s*.55,.995,1.76,.04,.019,.66,dark)
+ if(hero)for(let k=0;k<6;k++)part(s*.855,.29+k*.031,.13,.01,.021,1.88,dark)
  }
  part(0,.45,2.165,1.13,.09,.04,dark)
  part(0,.83,2.18,.65,.05,.04,0xd4d8dc)
- if(hero){panel(sign('M  •  LM  26','#f7f5eb','#191a1b','bold 74px Arial'),0,.624,2.208,.68,.155,0,p)
+ if(hero){
+ let reflection=paint(tex(256,128,c=>{
+ let grad=c.createLinearGradient(0,0,0,128)
+ grad.addColorStop(0,'#42617e');grad.addColorStop(.68,'#7393a4');grad.addColorStop(1,'#203246')
+ c.fillStyle=grad;c.fillRect(0,0,256,128)
+ for(let i=0;i<16;i++){c.fillStyle='#192e43';c.fillRect(16*i,80+sin(i)*10,16,70)}
+ for(let i=0;i<8;i++){c.fillStyle='#d5efff24';c.fillRect(0,12+i*14,256,1)}
+ }),true)
+ panel(reflection,0,1.25,1.28,1.58,.72,0,p).rotation.x=-.86
+ panel(sign('M  •  LM  26','#f7f5eb','#191a1b','bold 74px Arial'),0,.624,2.208,.68,.155,0,p)
  part(0,1.02,2,1.93,.072,.28,dark)}
  put(plane,shade,0,.053,0,3.55,6.7,1,p).rotation.x=-pi/2
  batch(p,true);return p
@@ -278,7 +296,7 @@ const keys=new Set(),map=$('map').getContext('2d')
 let driving=true,yaw,v,look=0,tilt=0,drag=null,tm=0,toastTimer,paused=false,audio,gain,engine,quality=1
 const active=()=>driving?car:walker.p
 function reset(){
- car.position.set(17,0,31);yaw=.47;car.rotation.y=yaw;v=0;look=tilt=0;driving=true;walker.p.position.y=-20;mode()
+ car.position.set(26,0,32);yaw=.54;car.rotation.y=yaw;v=0;look=.19;tilt=0;driving=true;walker.p.position.y=-20;mode()
 }
 function mode(){
  $('swap').setAttribute('aria-label',driving?'Exit car':'Enter car')
@@ -332,7 +350,7 @@ function move(dt){
  let hit=blocked(x,z,driving?2.16:.34)||(!driving&&hypot(x-car.position.x,z-car.position.z)<1.55)
  for(let t of traffic)if(hypot(x-t.p.position.x,z-t.p.position.z)<(driving?3.5:2.5))hit=true
  if(hit)v=0;else q.set(x,0,z)
- if(!drag&&abs(v)>.2){look*=Math.exp(-dt*3);tilt*=Math.exp(-dt*2)}
+ if(!drag&&(abs(v)>.2||(!driving&&steer))){look*=Math.exp(-dt*3);tilt*=Math.exp(-dt*2)}
  if(step<3&&hypot(q.x-route[step][0],q.z-route[step][1])<3.6){
  checkpoint(step+1);toast(step===3?'Route complete • Free roam':'Landmark found  '+step+' / 3')
  }
@@ -348,8 +366,9 @@ function animate(dt){
  for(let o of people){
  let a=tm*.114+o.u,x=o.x+sin(a)*10,z=o.z
  if(abs(x-2)<4&&abs(z)<4)z+=6
- let near=hypot(car.position.x-x,car.position.z-z)<4
- if(near)z+=2.6
+ let dist=hypot(car.position.x-x,car.position.z-z)
+ if(dist<4)z+=(z>=car.position.z?1:-1)*(4-dist)
+ for(let [wx,wz,w,d] of walls)if(w<3&&abs(wx-x)<w+.48&&abs(wz-z)<d+.48)z=wz+(z<wz?-1:1)*(d+.49)
  o.p.position.set(x,0,z);o.p.rotation.y=cos(a)>0?-pi/2:pi/2
  for(let [g,s] of o.limbs)g.rotation.x=s*sin(tm*5+o.u)*.44*abs(cos(a))
  }
@@ -360,10 +379,10 @@ function animate(dt){
  if(audio){gain.gain.setTargetAtTime(driving&&$('sound').classList.contains('on')?.072:0,audio.currentTime,.04);engine.frequency.value=50+abs(v)*6}
 }
 function follow(){
- let q=active().position,a=yaw+look,r=driving?7:4.3,y=driving?1.05:1.38
+ let q=active().position,a=yaw+look,r=driving?8.3:4.3,y=driving?1.05:1.38
  for(let i=.4;i<r;i+=.3)if(walls.some(([x,z,w,d,h])=>h>3&&abs(x-q.x-sin(a)*i)<w+.3&&abs(z-q.z-cos(a)*i)<d+.3)){r=max(.6,i-.4);break}
- camera.position.set(q.x+sin(a)*r,y+(driving?1.76:1.05)*r/(driving?7:4.3),q.z+cos(a)*r)
- camera.rotation.order='YXZ';camera.rotation.set((innerWidth<innerHeight?-.035:-.09)+tilt,a,0)
+ camera.position.set(q.x+sin(a)*r,y+(driving?1.68:1.05)*r/(driving?8.3:4.3),q.z+cos(a)*r)
+ camera.rotation.order='YXZ';camera.rotation.set((innerWidth<innerHeight?.085:.058)+tilt,a,0)
 }
 function hud(){
  let {x,z}=active().position
@@ -380,7 +399,7 @@ function hud(){
  map.fillStyle='#fff';map.font='bold 16px Arial';map.fillText('N',-6,-71)
  map.translate(x,z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-10);map.lineTo(7,8);map.lineTo(0,5);map.lineTo(-7,8);map.closePath();map.strokeStyle='#13202a';map.lineWidth=2;map.stroke();map.fill();map.restore()
 }
-function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?80:64;camera.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,1.6,Math.sqrt(1650000/(innerWidth*innerHeight)))*quality);renderer.setSize(innerWidth,innerHeight,false)}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?86:73;camera.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,1.6,Math.sqrt(1650000/(innerWidth*innerHeight)))*quality);renderer.setSize(innerWidth,innerHeight,false)}
 onresize=resize;resize()
 let last=0,count=0,since=0,prev=-1
 function frame(t){
