@@ -1,0 +1,20 @@
+{
+  "name": "altstadt",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "esbuild main.js --bundle --minify --outfile=dist/game.js && cp index.html dist/"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.2"
+  }
+}

@@ -14,6 +14,7 @@ I 'vibecoded' in less than an hour without writing a single code line and having
 
 Interactive demos and games, newest first by creation date:
 
+- [Altstadt — Munich]({{ "/assets/interactive/altstadt/" | relative_url }}) · drive or walk through a procedural Marienplatz
 - [Periapsis — Operation Long Night]({{ "/periapsis/" | relative_url }}) · fly escort through the rings of Aster in a procedural 3D space battle
 - [October 1962 — The Private Bargain]({{ "/assets/interactive/october-1962/" | relative_url }}) · play a game-theory model of the Cuban Missile Crisis
 - [YAM Peg Insertion]({{ "/yam-insertion/" | relative_url }}) 
