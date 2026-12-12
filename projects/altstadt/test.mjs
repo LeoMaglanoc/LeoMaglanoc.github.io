@@ -7,7 +7,19 @@ for(const [width,height] of [[1366,768],[384,824],[824,384]]){
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e)});p.on('console',m=>{if(m.type()==='error')console.error(m.text())})
  await p.goto(process.env.URL||'http://127.0.0.1:8080/')
  await p.waitForSelector('#route:not(:empty)',{timeout:15000})
- await p.waitForTimeout(500);await p.screenshot({path:width+'.jpg',quality:90})
+ // Confirm the central scene contains detail, not just overlays or clear color.
+ async function sceneShot(suffix){
+   for(let i=0;i<8;i++){
+     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))))
+     const pixels=await p.screenshot({clip:{x:width/2-80,y:height/2-70,width:160,height:140},type:'png'})
+     if(pixels.length>6500){
+       await p.screenshot({path:width+suffix+'.jpg',quality:90})
+       return
+     }
+   }
+   throw Error('Empty central render at '+width)
+ }
+ await sceneShot('')
  console.log(width,await p.locator('#route').innerText())
  if(process.env.QUICK)break
  const tap=async s=>touch?p.tap(s):p.click(s)
@@ -24,7 +36,7 @@ for(const [width,height] of [[1366,768],[384,824],[824,384]]){
  await press('w')
  await p.waitForFunction(t=>document.getElementById('route').innerText!==t,first)
  await up('w')
- await p.screenshot({path:width+'-walk.jpg',quality:85})
+ await sceneShot('-walk')
  await tap('#swap');await p.waitForSelector('[aria-label="Exit car"]')
  await press('w');await p.waitForFunction(()=>+document.getElementById('speed').textContent>4);await up('w')
  await tap('#pause');await tap('#reset');await p.waitForFunction(()=>document.getElementById('speed').textContent==='0')

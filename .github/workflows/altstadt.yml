@@ -1,7 +1,7 @@
 name: Altstadt Chrome
 on:
   push:
-    branches: [main]
+    branches: [main, altstadt-render-check]
     paths: ['projects/altstadt/**', 'assets/interactive/altstadt/**', '.github/workflows/altstadt.yml']
   workflow_dispatch:
 permissions:
