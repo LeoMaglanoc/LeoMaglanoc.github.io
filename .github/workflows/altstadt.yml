@@ -22,7 +22,7 @@ jobs:
       - run: |
           docker build -t altstadt .
           docker run -d -p 127.0.0.1:8080:80 altstadt
-          npm ci
+          npm ci --no-audit --no-fund
           curl -fsS --retry 8 --retry-all-errors localhost:8080/game.js | cmp - ../../assets/interactive/altstadt/game.js
           npm test
       - uses: actions/upload-artifact@v4

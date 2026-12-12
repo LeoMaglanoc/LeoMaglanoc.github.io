@@ -1,0 +1,35 @@
+name: Create private project
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  provision:
+    if: github.repository == 'LeoMaglanoc-Labs/agent-infra' && github.event.issue.user.id == 30468743 && github.actor == 'LeoMaglanoc' && startsWith(github.event.issue.title, 'create ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate name and initialize private repository
+        env:
+          REQUEST: ${{ github.event.issue.title }}
+          GH_TOKEN: ${{ secrets.REPO_CREATE_TOKEN }}
+        run: |
+          set -eu
+          [[ "$REQUEST" =~ ^create\ ([a-z][a-z0-9-]{1,48}[a-z0-9])$ ]] || exit 1
+          name="${BASH_REMATCH[1]}"
+          test -n "$GH_TOKEN"
+          gh api --method POST /orgs/LeoMaglanoc-Labs/repos -f name="$name" -F private=true -F auto_init=true --jq .html_url >> "$GITHUB_STEP_SUMMARY"
+      - name: Report result to requester
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          REQUEST: ${{ github.event.issue.title }}
+          RESULT: ${{ job.status }}
+        run: |
+          if [ "$RESULT" = success ]; then
+            gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY" -c "Created https://github.com/LeoMaglanoc-Labs/${REQUEST#create }"
+          else
+            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" -b "Creation failed. Check https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

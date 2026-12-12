@@ -348,7 +348,7 @@ function animate(dt){
  for(let o of people){
  let a=tm*.114+o.u,x=o.x+sin(a)*10,z=o.z
  if(abs(x-2)<4&&abs(z)<4)z+=6
- let near=car.position.distanceTo(o.p.position)<4
+ let near=hypot(car.position.x-x,car.position.z-z)<4
  if(near)z+=2.6
  o.p.position.set(x,0,z);o.p.rotation.y=cos(a)>0?-pi/2:pi/2
  for(let [g,s] of o.limbs)g.rotation.x=s*sin(tm*5+o.u)*.44*abs(cos(a))
