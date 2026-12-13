@@ -20,7 +20,7 @@ create_project() {
     gh repo create "$org/$name" --private --source=. --remote=origin --push )
 }
 mkdir "$tmp/src"
-cp Dockerfile index.html main.js package*.json test.mjs THREE-LICENSE.txt README.md "$tmp/src/"
+cp Dockerfile index.html main.js city.js munich.json extract.py package*.json test.mjs THREE-LICENSE.txt README.md "$tmp/src/"
 create_project altstadt "$tmp/src"
 create_project agent-infra infra
 echo "Review the workflow in $org/agent-infra, then follow its README to add REPO_CREATE_TOKEN in GitHub Settings."
