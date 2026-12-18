@@ -30,8 +30,8 @@ records:
     tags: [TUM, education, robotics, perception, control]
     aliases: [MSc, master's, master, RCI, TUM degree]
     sources:
-      - label: CV (PDF)
-        url: /assets/pdf/leonardo_maglanoc_cv.pdf
+      - label: About
+        url: /
 
   - id: tum_bsc
     type: education
@@ -44,8 +44,8 @@ records:
     tags: [TUM, education, computer science, safety]
     aliases: [BSc, bachelor's, bachelor, informatics]
     sources:
-      - label: CV (PDF)
-        url: /assets/pdf/leonardo_maglanoc_cv.pdf
+      - label: About
+        url: /
 
   - id: bmw
     type: experience
@@ -197,8 +197,8 @@ records:
     tags: [drone, planning, control, perception, robotics software]
     aliases: [drone, autonomous drone, A star, path planning, PID, EKF]
     sources:
-      - label: CV (PDF)
-        url: /assets/pdf/leonardo_maglanoc_cv.pdf
+      - label: About
+        url: /
 
   - id: siemens_mentoring
     type: project
@@ -211,8 +211,8 @@ records:
     tags: [Siemens, 3D printing, machine learning, digital twins]
     aliases: [Siemens, smart 3D printing, digital twin]
     sources:
-      - label: CV (PDF)
-        url: /assets/pdf/leonardo_maglanoc_cv.pdf
+      - label: About
+        url: /
 
   - id: easybuy
     type: build

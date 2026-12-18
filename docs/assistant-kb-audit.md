@@ -4,7 +4,6 @@
 
 ## Sources used
 
-- `assets/json/resume.json` for structured roles, education, and BMW details.
 - `_pages/about.md` and `_data/homepage.yml` for the current homepage positioning and current featured-project descriptions.
 - `_projects/*.md` and the browser-demo READMEs for project-specific technical facts.
 
@@ -13,8 +12,6 @@
 | Topic | Public sources | KB decision |
 | --- | --- | --- |
 | Foundation thesis / Lang2Tool | `_projects/2025-12-01-foundation.md` describes functional grasps using an LLM-generated hand configuration and a classical planner. The newer homepage data names Lang2Tool and describes SE(3) tool-motion primitives plus a learned low-level policy. | Keep two scoped records. The current homepage wording is used only for `lang2tool`; the older project page remains the source for the broader Foundation-thesis record. No record merges the incompatible implementation details. |
-| SaRA-Shield publication status | `resume.json` says the T-RO paper was in review, while the project page and current homepage list an IEEE T-RO 2025 publication. | Use the current project page/homepage presentation: the work is listed as IEEE Transactions on Robotics 2025. |
-| M.Sc. completion wording | `resume.json` leaves the master's end date empty, while the homepage describes Leo as having the M.Sc. | The profile record follows the current public homepage wording and makes no claim about a completion date. |
 
 ## Boundaries
 

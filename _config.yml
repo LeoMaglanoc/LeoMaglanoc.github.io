@@ -7,7 +7,7 @@ first_name: Leonardo
 middle_name:
 last_name: Maglanoc
 contact_note: >
-  Robotics & AI researcher at TUM | leo.maglanoc@gmail.com.
+  Robotics & AI researcher at TUM.
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
   Leonardo Maglanoc's personal website on robotics, AI, and humanoid robots.
 footer_text: >
@@ -265,7 +265,6 @@ plugins:
   - jekyll-archives-v2
   - jekyll-email-protect
   - jekyll-feed
-  - jekyll-get-json
   - jekyll-imagemagick
   - jekyll-jupyter-notebook
   - jekyll-link-attributes
@@ -723,20 +722,3 @@ third_party_libraries:
 # Get external JSON data
 # -----------------------------------------------------------------------------
 
-jekyll_get_json:
-  - data: resume
-    json: assets/json/resume.json # it can also be an url
-
-jsonresume:
-  - basics
-  - work
-  - education
-  - publications
-  - projects
-  - volunteer
-  - awards
-  - certificates
-  - skills
-  - languages
-  - interests
-  - references
