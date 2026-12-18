@@ -10,10 +10,14 @@ def main():
     pack=json.loads((ROOT/'rounds.json').read_text());entries=index('test',0);report=[]
     for r in pack:
         original=source_bytes(r,entries[r['id']]);image=Image.open(io.BytesIO(original)).convert('RGB');size=image.size
+        if r.get('rotate_180'):
+            image = image.transpose(Image.Transpose.ROTATE_180)
         image.thumbnail((args.max_size,args.max_size))
         path=ROOT/r['image'];tmp=path.with_suffix('.tmp');image.save(tmp,format='JPEG',quality=args.quality,optimize=True);tmp.replace(path)
         r['original_dimensions']=list(size);r['exported_dimensions']=list(image.size)
         r['modified']=f"aspect ratio preserved; maximum {args.max_size} px without upscaling; JPEG quality {args.quality}"
+        if r.get('rotate_180'):
+            r['modified'] += '; orientation corrected with a 180° rotation'
         report.append({'id':r['id'],'original_dimensions':list(size),'exported_dimensions':list(image.size),'bytes':path.stat().st_size,'source_sha256':hashlib.sha256(original).hexdigest()})
         print(r['id'],size,'->',image.size,flush=True)
     atomic_json(pack,ROOT/'rounds.json')

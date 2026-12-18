@@ -496,6 +496,7 @@ function reveal() {
   link.rel = "noopener";
   link.textContent = `Photo by ${actual.creator || "Mapillary contributor"} · Mapillary ↗`;
   $("credit").append(link, document.createTextNode(" · CC BY-SA 4.0 · resized/recompressed"));
+  if (actual.rotate_180) $("credit").append(" · rotated 180°");
   $("live").textContent = `${$("map-title").textContent} You scored ${humanScore}; AI scored ${aiScore}.`;
 }
 $("guess").onclick = () => reveal();
