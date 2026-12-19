@@ -90,21 +90,66 @@ it('teardown cancels both delayed lanes and does not retain ordering state in a 
     expect(link.timers.size).toBe(0);
 });
 
-function connection() {
+function connection(label = 'control', initiallyOpen = true) {
     const listeners = new Map<string, (...args: unknown[]) => void>();
     const channel = { bufferedAmount: 0 };
     const send = vi.fn();
     const data = {
         peer: 'other',
-        label: 'control',
-        open: true,
+        label,
+        open: initiallyOpen,
         dataChannel: channel,
         send,
         on: (name: string, callback: (...args: unknown[]) => void) => listeners.set(name, callback),
-        close: () => listeners.get('close')?.()
+        close: vi.fn(() => {
+            if (initiallyOpen) listeners.get('close')?.();
+        })
     } as unknown as DataConnection;
-    return { data, channel, send, receive: (value: unknown) => listeners.get('data')?.(value) };
+    return {
+        data,
+        channel,
+        send,
+        receive: (value: unknown) => listeners.get('data')?.(value),
+        fail: () => listeners.get('error')?.()
+    };
 }
+
+it('clears both lanes when the pending control channel times out without a PeerJS close event', () => {
+    vi.useFakeTimers();
+    const transport = new Transport();
+    transport.onClose = vi.fn();
+    const control = connection('control', false);
+    const movement = connection('movement', false);
+    transport.attach(control.data);
+    transport.attach(movement.data);
+
+    vi.advanceTimersByTime(15000);
+
+    expect(transport.links.size).toBe(0);
+    expect(control.data.close).toHaveBeenCalledOnce();
+    expect(movement.data.close).toHaveBeenCalledOnce();
+    expect(transport.onClose).toHaveBeenCalledExactlyOnceWith('other', expect.stringContaining('15 seconds'));
+
+    const retry = connection();
+    transport.attach(retry.data);
+    expect(transport.links.get('other')?.control).toBe(retry.data);
+    transport.close();
+});
+
+it('frees a slot when a movement-only negotiation fails before opening', () => {
+    vi.useFakeTimers();
+    const transport = new Transport();
+    transport.onClose = vi.fn();
+    const movement = connection('movement', false);
+    transport.attach(movement.data);
+
+    movement.fail();
+    vi.advanceTimersByTime(15000);
+
+    expect(movement.data.close).toHaveBeenCalledOnce();
+    expect(transport.links.size).toBe(0);
+    expect(transport.onClose).not.toHaveBeenCalled();
+});
 
 it('keeps guest control spam bounded while admitting eight-player authoritative event bursts', () => {
     vi.useFakeTimers();

@@ -85,7 +85,7 @@ export class Transport {
     started = performance.now();
     fault = new FaultLink({ delay: 0, jitter: 0, loss: 0, reorder: 0 });
     onMessage: (peer: string, lane: Lane, data: unknown) => void = () => {};
-    onClose: (peer: string) => void = () => {};
+    onClose: (peer: string, reason?: string) => void = () => {};
     onError: (message: string) => void = () => {};
     onOpen: (peer: string, lane: Lane) => void = () => {};
     async open(): Promise<string> {
@@ -115,7 +115,7 @@ export class Transport {
         });
     }
     connect(host: string) {
-        if (!this.peer) return;
+        if (!this.peer?.open) throw new Error('Lost the connection to the lobby service. Try again.');
         this.attach(this.peer.connect(host, { label: 'control', reliable: true, serialization: 'json' }));
         this.attach(this.peer.connect(host, { label: 'movement', reliable: false, serialization: 'json' }));
     }
@@ -136,8 +136,25 @@ export class Transport {
         }
         link[lane] = c;
         this.links.set(c.peer, link);
+        const detach = (reason?: string) => {
+            clearTimeout(expire);
+            if (this.links.get(c.peer)?.[lane] !== c) return;
+            // PeerJS does not emit "close" for a channel that never opened.
+            if (lane === 'movement') {
+                delete link.movement;
+                if (!link.control) this.links.delete(c.peer);
+                return;
+            }
+            this.links.delete(c.peer);
+            link.movement?.close();
+            this.onClose(c.peer, reason);
+        };
         const expire = setTimeout(() => {
-            if (!c.open) c.close();
+            if (c.open || this.links.get(c.peer)?.[lane] !== c) return;
+            c.close();
+            detach(
+                'Could not connect to the room within 15 seconds. Check the host tab and your connection, then retry.'
+            );
         }, 15000);
         c.on('open', () => {
             clearTimeout(expire);
@@ -167,19 +184,13 @@ export class Transport {
             this.onMessage(c.peer, lane, raw);
         });
         c.on('error', () => {
-            if (lane === 'control') this.onError('Connection error. Check the room link and network.');
-        });
-        c.on('close', () => {
-            clearTimeout(expire);
             if (this.links.get(c.peer)?.[lane] !== c) return;
-            if (lane === 'control') {
-                this.links.delete(c.peer);
-                link.movement?.close();
-                this.onClose(c.peer);
-            } else {
-                delete link.movement;
-            }
+            if (!c.open) {
+                c.close();
+                detach('Could not connect to the room. Check the host tab and your connection, then retry.');
+            } else if (lane === 'control') this.onError('Connection error. Check the room link and network.');
         });
+        c.on('close', () => detach());
     }
     send(peer: string, lane: Lane, value: unknown) {
         const c = this.links.get(peer)?.[lane];

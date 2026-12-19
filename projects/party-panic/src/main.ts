@@ -156,12 +156,13 @@ function saveName() {
         localStorage.setItem('party-panic-name', nickname);
     }
 }
-function nameForm(join = false) {
+function nameForm(join = false, roomId = '') {
     view = 'form';
     homeVisible(false);
     showPanel(
         `<p class="eyebrow">${join ? 'Find your friends' : 'Make some chaos'}</p><h2>${join ? 'Join the party.' : 'Your party starts here.'}</h2><p>${join ? 'Paste a room link or the host’s room ID.' : 'Choose a nickname. Share the room, then start when everyone is ready.'}</p><label for="nickname">Your nickname</label><input id="nickname" maxlength="20" value="${escape(nickname)}" autocomplete="nickname">${join ? '<label for="room">Room link or ID</label><input id="room" placeholder="Paste the host’s link" autocomplete="off">' : ''}<div class="row"><button id="back" class="quiet">Back</button><button id="continue" class="primary">${join ? 'Join room →' : 'Create room →'}</button></div>`
     );
+    if (join) $<HTMLInputElement>('#room').value = roomId;
     $('#back').onclick = () => reset();
     $('#continue').onclick = () => {
         void display.enter();
@@ -178,6 +179,11 @@ function nameForm(join = false) {
             void connect('guest', id);
         } else void connect('host');
     };
+}
+function failJoin(roomId: string, message: string) {
+    reset(false);
+    nameForm(true, roomId);
+    notice(message, 15);
 }
 async function connect(next: 'host' | 'guest', id = '') {
     if (busy) return;
@@ -211,19 +217,24 @@ async function connect(next: 'host' | 'guest', id = '') {
         } else {
             hostId = id;
             room = id;
+            setTimeout(() => {
+                if (token === attempt && !state && !ended)
+                    failJoin(
+                        id,
+                        'The room did not respond within 15 seconds. Ask the host to keep it open, then retry.'
+                    );
+            }, 15000);
             transport.connect(id);
             lastSnapshot = performance.now();
-            setTimeout(() => {
-                if (role === 'guest' && !state && !ended) {
-                    notice('Could not join within 15 seconds. Check the link, Wi-Fi and host tab.', 15);
-                    reset(false);
-                }
-            }, 15000);
         }
     } catch (e) {
         if (token === attempt) {
-            notice((e as Error).message, 12);
-            reset(false);
+            const message = (e as Error).message;
+            if (next === 'guest') failJoin(id, message);
+            else {
+                notice(message, 12);
+                reset(false);
+            }
         }
     } finally {
         if (token === attempt) busy = false;
@@ -661,8 +672,8 @@ transport.onMessage = (peer, lane, raw) => {
         if (!raw || typeof raw !== 'object') return;
         const msg = raw as Record<string, unknown>;
         if (msg.type === 'error') {
-            notice(String(msg.reason), 12);
-            if (!state) reset(false);
+            if (!state) failJoin(hostId, String(msg.reason));
+            else notice(String(msg.reason), 12);
         } else if (msg.type === 'welcome' && msg.version === VERSION && msg.id === localId)
             log('welcome', { id: localId });
         else if (
@@ -687,7 +698,7 @@ transport.onMessage = (peer, lane, raw) => {
         }
     }
 };
-transport.onClose = (peer) => {
+transport.onClose = (peer, reason) => {
     log('disconnect', { peer });
     if (role === 'host') {
         accepted.delete(peer);
@@ -699,7 +710,10 @@ transport.onClose = (peer) => {
         }
         sendState(true);
         updateRoster();
-    } else if (peer === hostId && !ended) endSession('The host left. This match has ended.');
+    } else if (peer === hostId && !ended) {
+        if (!state) failJoin(hostId, reason ?? 'The room disconnected before you could join. Try again.');
+        else endSession('The host left. This match has ended.');
+    }
 };
 transport.onError = (message) => {
     if (!ended) notice(message, 10);
@@ -1059,10 +1073,7 @@ async function boot() {
         };
         requestAnimationFrame(bombFrame);
         const id = new URLSearchParams(location.search).get('room');
-        if (id) {
-            nameForm(true);
-            $<HTMLInputElement>('#room').value = id;
-        }
+        if (id) nameForm(true, id);
         if (debug) {
             Object.assign(window, {
                 partyDebug: {
